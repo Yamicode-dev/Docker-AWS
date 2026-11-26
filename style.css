@@ -1,0 +1,52 @@
+:root {
+  --bg: #f3f6f4;
+  --ink: #16302b;
+  --muted: #5b7068;
+  --accent: #0f766e;
+  --accent-ink: #ffffff;
+  --card: #ffffff;
+  --line: #d3ddd8;
+  color-scheme: light dark;
+}
+@media (prefers-color-scheme: dark) {
+  :root {
+    --bg: #0f1a18;
+    --ink: #e4efeb;
+    --muted: #93aaa2;
+    --accent: #2dd4bf;
+    --accent-ink: #06201c;
+    --card: #162522;
+    --line: #28403b;
+  }
+}
+* { box-sizing: border-box; }
+body {
+  margin: 0;
+  font-family: Georgia, 'Times New Roman', serif;
+  background: var(--bg);
+  color: var(--ink);
+  line-height: 1.6;
+}
+header, main, footer { max-width: 640px; margin: 0 auto; padding: 0 1.25rem; }
+header { padding-top: 3rem; }
+h1 { font-size: 2.4rem; margin: 0 0 .25rem; letter-spacing: -0.02em; }
+h2 { font-size: 1.3rem; }
+header p { margin: 0; color: var(--muted); }
+.status { margin-top: .75rem !important; font-family: system-ui, sans-serif; font-size: .9rem; }
+.status.ok { color: var(--accent); }
+section { background: var(--card); border: 1px solid var(--line); border-radius: 10px; padding: 1.25rem; margin: 2rem 0; }
+form { display: flex; gap: .5rem; flex-wrap: wrap; }
+input {
+  flex: 1 1 220px; padding: .65rem .8rem; font: inherit;
+  border: 1px solid var(--line); border-radius: 6px; background: var(--bg); color: var(--ink);
+}
+button {
+  font: 600 .95rem system-ui, sans-serif; padding: .65rem 1rem; cursor: pointer;
+  border: 0; border-radius: 6px; background: var(--accent); color: var(--accent-ink);
+}
+button:hover { filter: brightness(1.08); }
+:focus-visible { outline: 3px solid var(--accent); outline-offset: 2px; }
+ul { list-style: none; padding: 0; margin: 1rem 0 0; }
+li { display: flex; justify-content: space-between; gap: 1rem; align-items: center; padding: .6rem 0; border-top: 1px solid var(--line); }
+li button { background: transparent; color: var(--muted); border: 1px solid var(--line); padding: .3rem .6rem; font-size: .8rem; }
+footer { padding-bottom: 2rem; color: var(--muted); font-size: .85rem; font-family: system-ui, sans-serif; }
