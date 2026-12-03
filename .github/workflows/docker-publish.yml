@@ -49,3 +49,19 @@ jobs:
           context: .
           push: true
           tags: ${{ secrets.DOCKERHUB_USERNAME }}/my-frontend-demo:latest
+
+  deploy:
+    needs: docker
+    runs-on: ubuntu-latest
+    steps:
+      - name: Deploy to EC2
+        uses: appleboy/ssh-action@v1.0.3
+        with:
+          host: ${{ secrets.EC2_HOST }}
+          username: ubuntu
+          key: ${{ secrets.EC2_SSH_KEY }}
+          script: |
+            docker pull ${{ secrets.DOCKERHUB_USERNAME }}/my-frontend-demo:latest
+            docker rm -f my-frontend || true
+            docker run -d --name my-frontend --restart unless-stopped -p 80:80 ${{ secrets.DOCKERHUB_USERNAME }}/my-frontend-demo:latest
+            docker image prune -f
