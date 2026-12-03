@@ -4,27 +4,313 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1" />
   <title>EC2 Deployed | Frontend Demo</title>
-  <link rel="stylesheet" href="style.css" />
+  <style>
+:root{--bg:#eef2f6;--ink:#14213d;--muted:#51607a;--line:#cfd8e3;--card:#fff;--accent:#0f7b6c;--warn:#fff3d6;--warnline:#d9a441;--code:#16222f;--codeink:#e6edf5}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.6 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
+h1,h2,h3{font-family:Georgia,"Times New Roman",serif;line-height:1.2}
+.hero{padding:48px 24px 36px;max-width:1100px;margin:0 auto}
+.badge{display:inline-block;margin:0 0 16px;padding:6px 14px;border-radius:999px;background:var(--accent);color:#fff;font-size:.95rem}
+.hero h1{font-size:clamp(2.2rem,6vw,3.6rem);margin:0 0 12px}
+.lead{max-width:62ch;color:var(--muted);margin:0 0 28px}
+.flow{list-style:none;margin:0;padding:0;display:flex;flex-wrap:wrap;gap:0;counter-reset:s}
+.flow li{position:relative;padding:12px 22px 12px 34px;background:var(--ink);color:#fff;font-weight:600;clip-path:polygon(0 0,calc(100% - 14px) 0,100% 50%,calc(100% - 14px) 100%,0 100%,14px 50%);margin-right:-6px}
+.flow li:first-child{clip-path:polygon(0 0,calc(100% - 14px) 0,100% 50%,calc(100% - 14px) 100%,0 100%);padding-left:22px;border-radius:8px 0 0 8px}
+.flow li:last-child{background:var(--accent)}
+.layout{max-width:1100px;margin:0 auto;padding:0 24px;display:grid;grid-template-columns:220px 1fr;gap:32px}
+.side{position:sticky;top:16px;align-self:start;display:flex;flex-direction:column;gap:2px}
+.side a{color:var(--ink);text-decoration:none;padding:8px 12px;border-left:3px solid var(--line)}
+.side a:hover,.side a:focus-visible{border-left-color:var(--accent);background:#fff}
+.progress{margin-bottom:14px;font-size:.9rem;color:var(--muted)}
+.progress span{font-weight:700;color:var(--ink)}
+.bar{height:8px;background:var(--line);border-radius:4px;margin-top:6px;overflow:hidden}
+#fill{height:100%;width:0;background:var(--accent);transition:width .3s}
+section{margin-bottom:44px}
+h2{font-size:1.7rem;margin:0 0 16px}
+h3{font-size:1.2rem;margin:6px 0 8px}
+.step{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:18px 20px;margin-bottom:16px}
+.step.checked{border-color:var(--accent)}
+.done{display:inline-flex;gap:8px;align-items:center;font-size:.85rem;color:var(--muted);cursor:pointer}
+.done input{width:18px;height:18px;accent-color:var(--accent)}
+pre{position:relative;background:var(--code);color:var(--codeink);padding:14px 16px;border-radius:8px;overflow-x:auto;margin:10px 0;font:14px/1.5 ui-monospace,Consolas,monospace}
+pre code{background:none;padding:0;color:inherit}
+code{font-family:ui-monospace,Consolas,monospace;font-size:.9em;background:#e3eaf2;padding:1px 6px;border-radius:4px}
+.copy{position:absolute;top:6px;right:6px;font:12px system-ui;background:#2b3d52;color:#fff;border:0;border-radius:5px;padding:4px 10px;cursor:pointer}
+.copy:hover{background:var(--accent)}
+.note{background:var(--warn);border-left:4px solid var(--warnline);padding:10px 14px;border-radius:4px}
+table{width:100%;border-collapse:collapse;margin:10px 0;font-size:.95rem;display:block;overflow-x:auto}
+th,td{border:1px solid var(--line);padding:8px 10px;text-align:left}
+th{background:#e3eaf2}
+.plain{padding-left:22px}
+details{background:var(--card);border:1px solid var(--line);border-radius:8px;margin-bottom:8px;padding:10px 14px}
+summary{cursor:pointer;font-weight:600}
+details p{margin:8px 0 0}
+#note-form{display:flex;gap:8px;flex-wrap:wrap}
+#note-input{flex:1;min-width:200px;padding:10px 12px;border:1px solid var(--line);border-radius:8px;font:inherit}
+button[type=submit]{padding:10px 18px;border:0;border-radius:8px;background:var(--accent);color:#fff;font:inherit;font-weight:600;cursor:pointer}
+#notes{list-style:none;padding:0;margin:14px 0 0}
+#notes li{display:flex;justify-content:space-between;gap:12px;align-items:center;background:var(--card);border:1px solid var(--line);border-radius:8px;padding:10px 14px;margin-bottom:8px}
+#notes button{background:none;border:0;color:#b3261e;cursor:pointer;font:inherit}
+footer{text-align:center;color:var(--muted);padding:32px 16px}
+:focus-visible{outline:3px solid var(--accent);outline-offset:2px}
+@media(max-width:800px){.layout{grid-template-columns:1fr}.side{position:static;flex-direction:row;flex-wrap:wrap;gap:6px}.side a{border:1px solid var(--line);border-radius:6px;background:#fff}.progress{width:100%}}
+@media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}#fill{transition:none}}
+</style>
 </head>
 <body>
-  <header>
-    <p><strong>Deployed on AWS EC2 via GitHub Actions pipeline</strong></p>
+  <header class="hero">
+    <p class="badge"><strong>Deployed on AWS EC2 via GitHub Actions pipeline</strong></p>
     <h1>Frontend Demo</h1>
-    <p>Sirf HTML, CSS aur JavaScript. Notes aap ke browser mein save hote hain.</p>
+    <p class="lead">VS Code se GitHub, Docker Hub aur phir EC2 tak: poora deploy guide, step by step. Sirf HTML, CSS aur JavaScript. Notes aur progress aap ke browser mein save hote hain.</p>
+    <ol class="flow" aria-label="Pipeline flow">
+      <li>VS Code</li><li>GitHub push</li><li>Pipeline</li><li>Docker Hub</li><li>EC2</li>
+    </ol>
   </header>
 
-  <main>
-    <section>
-      <h2>Notes</h2>
-      <form id="note-form">
-        <input id="note-input" type="text" maxlength="200" placeholder="Naya note likhein" autocomplete="off" />
-        <button type="submit">Note add karein</button>
-      </form>
-      <ul id="notes"></ul>
-    </section>
-  </main>
+  <div class="layout">
+    <nav class="side" aria-label="Sections">
+      <div class="progress"><span id="pct">0%</span> mukammal
+        <div class="bar"><div id="fill"></div></div>
+      </div>
+      <a href="#ec2">1. EC2 ki tayyari</a>
+      <a href="#manual">2. Manual deploy</a>
+      <a href="#auto">3. Pipeline deploy</a>
+      <a href="#test">4. Test karein</a>
+      <a href="#errors">5. Errors aur hal</a>
+      <a href="#notes">6. Mere notes</a>
+    </nav>
+
+    <main>
+      <section id="ec2">
+        <h2>1. EC2 ki tayyari (sirf ek baar)</h2>
+
+        <article class="step">
+          <label class="done"><input type="checkbox" /> Step 1 kar liya</label>
+          <h3>Security Group set karein</h3>
+          <p>AWS Console, EC2, Security Groups, Inbound rules mein ye do rules hon.</p>
+          <table>
+            <tr><th>Port</th><th>Type</th><th>Source</th><th>Kyun</th></tr>
+            <tr><td>22</td><td>SSH</td><td>0.0.0.0/0</td><td>GitHub aur aap SSH kar saken</td></tr>
+            <tr><td>80</td><td>HTTP</td><td>0.0.0.0/0</td><td>Browser mein website khule</td></tr>
+          </table>
+        </article>
+
+        <article class="step">
+          <label class="done"><input type="checkbox" /> Step 2 kar liya</label>
+          <h3>EC2 par SSH karein</h3>
+          <p>Git Bash mein, apni .pem file ka sahi naam likhein (brackets nahi).</p>
+          <pre><code>cd ~/Downloads
+ls *.pem
+ssh -i my-key.pem ubuntu@3.93.195.152</code></pre>
+          <p class="note">Ubuntu ka username <b>ubuntu</b> hota hai, ec2-user nahi. Key ka warning aaye to <code>chmod 400 my-key.pem</code> chalayein. Key na mile to AWS Console se EC2 Instance Connect use karein.</p>
+        </article>
+
+        <article class="step">
+          <label class="done"><input type="checkbox" /> Step 3 kar liya</label>
+          <h3>Docker install karein</h3>
+          <p>Ubuntu par <code>yum</code> nahi chalta aur package ka naam <code>docker.io</code> hai.</p>
+          <pre><code>sudo apt update
+sudo apt install -y docker.io
+sudo systemctl enable --now docker
+sudo usermod -aG docker ubuntu</code></pre>
+          <p>Logout karke dobara SSH login karein, phir test karein.</p>
+          <pre><code>docker --version
+docker run hello-world</code></pre>
+        </article>
+      </section>
+
+      <section id="manual">
+        <h2>2. Manual deploy (pehle test)</h2>
+
+        <article class="step">
+          <label class="done"><input type="checkbox" /> Step 4 kar liya</label>
+          <h3>Docker Hub login</h3>
+          <pre><code>docker login -u yami804dev</code></pre>
+          <p class="note">Command mein <b>&lt; &gt;</b> brackets nahi likhne, wo sirf example mein hote hain. Password ki jagah Docker Hub ka Access Token use karein.</p>
+        </article>
+
+        <article class="step">
+          <label class="done"><input type="checkbox" /> Step 5 kar liya</label>
+          <h3>Image pull karein</h3>
+          <pre><code>docker pull yami804dev/my-frontend-demo:latest</code></pre>
+        </article>
+
+        <article class="step">
+          <label class="done"><input type="checkbox" /> Step 6 kar liya</label>
+          <h3>Container chalayein</h3>
+          <pre><code>docker run -d --name my-frontend --restart unless-stopped -p 80:80 yami804dev/my-frontend-demo:latest</code></pre>
+          <p><code>-p 80:80</code> ka matlab: EC2 ka port 80 se container ka port 80 (nginx).</p>
+        </article>
+
+        <article class="step">
+          <label class="done"><input type="checkbox" /> Step 7 kar liya</label>
+          <h3>Check karein</h3>
+          <pre><code>docker ps
+docker logs my-frontend</code></pre>
+          <p>STATUS mein <b>Up</b> aur PORTS mein <code>0.0.0.0:80-&gt;80/tcp</code> dikhna chahiye. Browser mein <code>http://3.93.195.152</code> kholein (http, https nahi).</p>
+        </article>
+      </section>
+
+      <section id="auto">
+        <h2>3. Pipeline se automatic deploy</h2>
+
+        <article class="step">
+          <label class="done"><input type="checkbox" /> Step 8 kar liya</label>
+          <h3>GitHub Secrets add karein</h3>
+          <p>Repo, Settings, Secrets and variables, Actions, New repository secret.</p>
+          <table>
+            <tr><th>Secret</th><th>Value</th></tr>
+            <tr><td>DOCKERHUB_USERNAME</td><td>yami804dev</td></tr>
+            <tr><td>DOCKERHUB_TOKEN</td><td>Docker Hub access token</td></tr>
+            <tr><td>EC2_HOST</td><td>EC2 ka public IP</td></tr>
+            <tr><td>EC2_SSH_KEY</td><td>.pem file ka poora content (BEGIN se END tak)</td></tr>
+          </table>
+        </article>
+
+        <article class="step">
+          <label class="done"><input type="checkbox" /> Step 9 kar liya</label>
+          <h3>Workflow mein 3 jobs</h3>
+          <p>File: <code>.github/workflows/&lt;file&gt;.yml</code>. Flow: <b>gitleaks</b> (secret scan), phir <b>docker</b> (build, Trivy scan, push), phir <b>deploy</b> (EC2). <code>deploy:</code> ki indentation <code>docker:</code> ke barabar rakhein.</p>
+          <pre><code>  gitleaks:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - uses: gitleaks/gitleaks-action@v2
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+
+  docker:
+    needs: gitleaks
+    # build, Trivy scan aur push steps yahan
+
+  deploy:
+    needs: docker
+    runs-on: ubuntu-latest
+    steps:
+      - name: Deploy to EC2
+        uses: appleboy/ssh-action@v1.0.3
+        with:
+          host: ${{ secrets.EC2_HOST }}
+          username: ubuntu
+          key: ${{ secrets.EC2_SSH_KEY }}
+          script: |
+            docker pull ${{ secrets.DOCKERHUB_USERNAME }}/my-frontend-demo:latest
+            docker rm -f my-frontend || true
+            docker run -d --name my-frontend --restart unless-stopped -p 80:80 ${{ secrets.DOCKERHUB_USERNAME }}/my-frontend-demo:latest
+            docker image prune -f</code></pre>
+        </article>
+
+        <article class="step">
+          <label class="done"><input type="checkbox" /> Step 10 kar liya</label>
+          <h3>Push karein</h3>
+          <pre><code>git add .
+git commit -m "add ec2 deploy job"
+git push</code></pre>
+          <p>GitHub ke Actions tab mein teeno jobs green honi chahiye.</p>
+        </article>
+      </section>
+
+      <section id="test">
+        <h2>4. Pipeline test karein</h2>
+        <p>Agar ye page EC2 par khul gaya aur upar <b>Deployed on AWS EC2 via GitHub Actions pipeline</b> likha hai, to poori pipeline theek chali.</p>
+        <ol class="plain">
+          <li><code>index.html</code> mein koi nishani line ya title badlein.</li>
+          <li>Add, commit aur push karein.</li>
+          <li>Actions mein jobs green hone ka intezar karein.</li>
+          <li><code>http://3.93.195.152</code> kholein aur <b>Ctrl + Shift + R</b> dabayein.</li>
+        </ol>
+      </section>
+
+      <section id="errors">
+        <h2>5. Aam errors aur hal</h2>
+        <details><summary>yum: command not found</summary><p>Ubuntu hai, <code>apt</code> use karein.</p></details>
+        <details><summary>Package docker is not available</summary><p><code>sudo apt install -y docker.io</code></p></details>
+        <details><summary>syntax error near unexpected token newline</summary><p>Command se &lt; &gt; brackets hata dein.</p></details>
+        <details><summary>Permission denied (publickey)</summary><p>.pem ka naam ya path galat hai, ya username <b>ubuntu</b> nahi likha.</p></details>
+        <details><summary>permission denied (docker.sock)</summary><p><code>sudo usermod -aG docker ubuntu</code>, phir dobara login.</p></details>
+        <details><summary>port is already allocated</summary><p><code>docker rm -f my-frontend</code>, phir dobara run.</p></details>
+        <details><summary>Pipeline: i/o timeout ya connection refused</summary><p>Security Group mein port 22 open karein.</p></details>
+        <details><summary>Pipeline: ssh handshake failed</summary><p><code>EC2_SSH_KEY</code> mein poora key content daalein aur <code>EC2_HOST</code> check karein.</p></details>
+        <details><summary>Gitleaks fail ho gaya</summary><p>Log mein file aur line dekhein. Us secret ko foran badal dein, sirf file se hatana kaafi nahi.</p></details>
+        <details><summary>Website na khule ya purana page dikhe</summary><p>Port 80 open karein, <code>docker ps</code> aur <code>docker logs</code> dekhein, hard refresh karein.</p></details>
+        <p class="note">Elastic IP lagayein, warna EC2 restart par public IP badal jata hai aur <code>EC2_HOST</code> dobara update karna padega.</p>
+      </section>
+
+      <section id="notes">
+        <h2>6. Mere notes</h2>
+        <form id="note-form">
+          <input id="note-input" type="text" maxlength="200" placeholder="Naya note likhein" autocomplete="off" />
+          <button type="submit">Note add karein</button>
+        </form>
+        <ul id="notes"></ul>
+      </section>
+    </main>
+  </div>
 
   <footer>HTML + CSS + JavaScript, nginx Docker ke sath</footer>
-  <script src="app.js"></script>
+  <script>
+(function () {
+  function load(k, d) { try { return JSON.parse(localStorage.getItem(k)) || d; } catch (e) { return d; } }
+  function save(k, v) { try { localStorage.setItem(k, JSON.stringify(v)); } catch (e) {} }
+
+  // Copy buttons on every code block
+  document.querySelectorAll('pre').forEach(function (pre) {
+    var b = document.createElement('button');
+    b.className = 'copy'; b.type = 'button'; b.textContent = 'Copy';
+    b.addEventListener('click', function () {
+      var text = pre.querySelector('code').innerText;
+      var done = function () { b.textContent = 'Copied'; setTimeout(function () { b.textContent = 'Copy'; }, 1500); };
+      if (navigator.clipboard) navigator.clipboard.writeText(text).then(done);
+      else { var t = document.createElement('textarea'); t.value = text; document.body.appendChild(t); t.select(); document.execCommand('copy'); t.remove(); done(); }
+    });
+    pre.appendChild(b);
+  });
+
+  // Step checklist and progress
+  var boxes = document.querySelectorAll('.done input');
+  var checked = load('steps', {});
+  function update() {
+    var n = 0;
+    boxes.forEach(function (bx, i) {
+      bx.closest('.step').classList.toggle('checked', bx.checked);
+      if (bx.checked) n++;
+    });
+    var pct = Math.round(n / boxes.length * 100);
+    document.getElementById('pct').textContent = pct + '%';
+    document.getElementById('fill').style.width = pct + '%';
+  }
+  boxes.forEach(function (bx, i) {
+    bx.checked = !!checked[i];
+    bx.addEventListener('change', function () { checked[i] = bx.checked; save('steps', checked); update(); });
+  });
+  update();
+
+  // Notes
+  var form = document.getElementById('note-form');
+  var input = document.getElementById('note-input');
+  var list = document.getElementById('notes');
+  var notes = load('notes', []);
+  function render() {
+    list.innerHTML = '';
+    notes.forEach(function (text, i) {
+      var li = document.createElement('li');
+      var s = document.createElement('span'); s.textContent = text;
+      var d = document.createElement('button'); d.type = 'button'; d.textContent = 'Delete';
+      d.addEventListener('click', function () { notes.splice(i, 1); save('notes', notes); render(); });
+      li.appendChild(s); li.appendChild(d); list.appendChild(li);
+    });
+  }
+  form.addEventListener('submit', function (e) {
+    e.preventDefault();
+    var v = input.value.trim();
+    if (!v) return;
+    notes.push(v); save('notes', notes); input.value = ''; render();
+  });
+  render();
+})();
+</script>
 </body>
 </html>
